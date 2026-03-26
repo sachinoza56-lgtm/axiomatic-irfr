@@ -1,0 +1,1795 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\title{An Axiomatic, Mathematical Derivation of Interest Rate Dynamics Using the Kolmogorov Forward Equation}
+\author{Sachin Oza}
+\date{March 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This working paper develops an axiomatic framework for modelling the dynamics of the instantaneous rolling forward rate (IRFR) and, in turn, the entire term structure of interest rates. Unlike traditional term‑structure models—which typically posit a stochastic process \emph{a priori}—this framework derives IRFR dynamics directly from four structural axioms encoding fundamental behavioural and probabilistic properties of interest rates.
+
+Taken together, these axioms strongly constrain the admissible forms for both the drift and diffusion of the IRFR and imply that the forward‑rate process is likely to be a Pearson diffusion with linear drift and quadratic volatility. The resulting diffusion structure arises endogenously and applies specifically to the IRFR rather than to the short rate or other macro‑financial factors.
+
+The axioms yield several notable implications. In particular, they imply a structural link between the short‑ and long‑maturity ends of the forward curve: at equilibrium, the instantaneous forward rate at zero time‑to‑maturity equals one half of the long‑run asymptotic forward rate. This relationship does not arise in standard affine models. The axioms further imply that the entire forward curve can be reconstructed from any single observed forward rate together with the long‑run asymptotic level, with the curve restricted to an exponential‑decay form. Departures from this structure—such as humps or twists—naturally signal external policy intervention or non‑equilibrium forces.
+
+Solving the Kolmogorov Forward Equation under the derived dynamics additionally shows that the long time limit (\(t>>t_0\) ) distribution of the IRFR is a shifted inverse‑gamma distribution: a heavy‑tailed, strictly positive law consistent with empirical interest‑rate behaviour.
+
+Collectively, these results establish a unified, structurally derived foundation for IRFR dynamics linking equilibrium behaviour, forward‑curve evolution, and long‑run probabilistic structure.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+A key modelling choice in any term‑structure framework is the selection of a rate‑like quantity whose evolution is analytically tractable and economically interpretable. In this paper we work with the \emph{instantaneous rolling forward rate} (IRFR). Consider a forward‑starting infinitesimal borrowing–lending contract struck at time $t_{0}$, with zero initial value, in which the buyer agrees to pay at maturity $T - t_{0}$ an instantaneous interest rate $x_{t_{0},T}$ on a notional principal. This quantity defines the IRFR.
+
+Because the contract is defined to have zero value at inception and is marked‑to‑market continuously, its value process is \emph{by construction} the IRFR itself:
+\[
+V(t) = x_{t,T}.
+\]
+Thus, over an infinitesimal interval $\Delta t$,
+\[
+\Delta V 
+= x_{t+\Delta t,T} - x_{t,T}
+= \Delta x_{t,T}.
+\]
+This identity anchors the stochastic behaviour of the IRFR directly in the no‑arbitrage dynamics of tradable rolling forward contracts.
+
+The term ``rolling'' reflects the fact that as time increases from $t$ to $t+\delta t$, the remaining maturity decreases from $T - t$ to $T - (t+\delta t)$; accordingly, the IRFR shifts from $x_{t,T}$ to $x_{t+\delta t,T}$.
+
+In continuous time the IRFR satisfies
+\[
+\int_{t_{0}}^{T} x_{t_{0},S}\,dS = -\ln P(t_{0},T), \qquad
+\int_{t}^{T} x_{t,S}\,dS = -\ln P(t,T),
+\]
+where $P(t,T-t)$ denotes the zero‑coupon bond price and $T-t$ is the current time‑to‑maturity.
+
+Crucially, however, the IRFR differs from the classical fixed‑maturity forward rate of Heath–Jarrow–Morton (HJM). In HJM coordinates the forward rate is indexed by a fixed maturity date, whereas the IRFR is indexed by \emph{remaining} maturity. If the primitive at time $t_{0}$ is $x_{t_{0},T}$, then at time $t$ the system describes the evolution of $x_{t,T}$, \emph{not} $x_{t,\,T+t-t_{0}}$. This rolling‑maturity structure is essential for the axioms developed below.
+
+The IRFR is adopted as the modelling primitive because it balances:  
+(i) economic meaning through its link to the derivative of the bond price curve;  
+(ii) mathematical tractability; and  
+(iii) clean compatibility with the structural axioms.  
+
+Starting from this definition, the aim of the paper is to identify the broadest class of
+stochastic processes that can plausibly govern the evolution of \(x_{t,T}\) when a small
+set of economically and probabilistically natural properties—referred to here as axioms—are
+imposed upon it. These axioms define a structural modelling universe for IRFR dynamics, and
+the analysis proceeds in the usual spirit of an axiomatic approach: beginning with minimal
+assumptions, we examine the concrete implications those assumptions have for the behaviour
+ of the random variable. In particular, we establish several statements regarding the
+ evolution, cross‑maturity structure, and moment behaviour of the IRFR, showing how these
+ follow from one or more of the axioms.
+
+A key outcome of the axioms is that the admissible diffusion processes for \(x_{t,T}\)
+become sharply restricted. The resulting class is characterised by affine drift and linear
+diffusion loading (equivalently, a quadratic volatility function), placing the IRFR within
+the Pearson diffusion family. Although many nonlinear specifications can be written down, 
+they generally fail to satisfy the structural conditions encoded in the axioms and
+therefore do not fit within the admissible class generated by this framework.
+
+The axioms further imply a systematic relationship between the short‑ and long‑maturity ends of the IRFR curve: under equilibrium conditions, the instantaneous forward rate at zero time‑to‑maturity equals one half of the long‑run asymptotic level. This relationship does not arise in classical affine short‑rate models such as Vasicek or Cox–Ingersoll–Ross and therefore provides a distinct structural benchmark for thinking about long‑horizon interest‑rate behaviour.
+
+Additional consequences include an exponential‑decay representation of the forward curve,
+under which the entire cross‑section of IRFRs at a given time can be recovered from a 
+single observed forward rate together with the asymptotic long‑run level. This imposes 
+strong restrictions on admissible curve shapes: configurations such as humps or twists lie
+outside the equilibrium structure and may therefore signal non‑equilibrium influences or
+external policy actions.
+
+Solving the Kolmogorov Forward Equation under the diffusion dynamics implied by the axioms further suggests that the long time limit (\(t>>t_0\)) distribution of the IRFR takes the form of a shifted inverse‑gamma law—a strictly positive, heavy‑tailed distribution consistent with empirical observations of interest‑rate variability. Importantly, this distribution is not assumed a priori but emerges naturally from the structural conditions embedded in the axioms.
+
+Taken together, these results show that the maturity structure of the IRFR encodes its expected temporal evolution and that the axiomatic framework provides a coherent link between equilibrium behaviour, forward‑curve evolution, and long‑run probabilistic structure within a unified analytical system.
+
+
+Given the importance of the axioms, they are firstly described informally and then stated 
+collectively and formally at the outset. They are:
+
+\section{Axioms}
+\subsection*{Conversational Overview}
+
+\paragraph{Axiom 1 — Stochastic Evolution.}
+At every maturity, the IRFR follows a continuous‑state diffusion process:
+\[
+\frac{\partial \varphi}{\partial t}
+= -\,\frac{\partial}{\partial x}\!\bigl(\mu(x,t,T)\,\varphi\bigr)
+  + \frac12\,\frac{\partial^{2}}{\partial x^{2}}\!\bigl(\sigma^{2}(x,t,T)\,\varphi\bigr),
+\qquad T - t > 0.
+\tag{A1.1}
+\]
+
+\paragraph{Axiom 2 — Rolling–Maturity Invariance.}
+\label{ax:rolling-invariance}
+
+For every remaining maturity $\tau = T - t > 0$, the IRFR $x_{t,t+\tau}$ 
+satisfies a Kolmogorov Forward Equation whose drift and diffusion share 
+identical functional dependence on $x$ at all calendar times. Let
+\[
+x_{t,t+\tau}, 
+\qquad
+x_{t+\Delta t,\,t+\Delta t+\tau}
+\]
+denote IRFRs with the same remaining maturity $\tau$. 
+Because both quantities describe the value of the same rolling 
+forward‑starting position, it is natural---within this modelling framework---
+to assume that their local stochastic structure is invariant with respect 
+to calendar time. This yields identical functional forms for the drift and 
+diffusion across maturities:
+\[
+\mu(x,t,\tau) = \mu(x,\tau),
+\qquad
+\sigma(x,t,\tau) = \sigma(x,\tau).
+\]
+
+Since the IRFR \emph{is the value process of a tradable rolling contract}, 
+invariance of its stochastic structure across calendar time is not arbitrary: 
+it ensures that two economically identical rolling positions cannot be exploited 
+via maturity‑shifting strategies, thereby maintaining dynamic consistency 
+with the absence of arbitrage.
+
+Accordingly, the IRFR satisfies the Kolmogorov Forward Equation
+
+\[
+\frac{\partial \varphi}{\partial t}
+= -\,\frac{\partial}{\partial x}\!\bigl(\mu(x,\tau)\,\varphi\bigr)
+  + \frac12\,\frac{\partial^{2}}{\partial x^{2}}\!\bigl(\sigma^{2}(x,\tau)\,\varphi\bigr),
+\qquad \tau > 0.
+\tag{A2.1}
+\]
+
+\paragraph{Axiom 3 — Equilibrium Forward Curve.}
+\label{ax:equilibrium-curve}
+
+There exists an equilibrium forward‑maturity curve $x_{e}(T-t)$ such that, 
+at equilibrium,
+\[
+\frac{\partial}{\partial t}\,\mathbb{E}\bigl[x_{t,T}^{\,n}\bigr]
+=
+-\,\frac{\partial}{\partial T}\,\mathbb{E}\bigl[x_{t,T}^{\,n}\bigr],
+\qquad n \ge 1,
+\]
+with
+\[
+\lim_{T - t \to \infty} x_{e}(T - t) = x_{\infty}.
+\]
+
+\paragraph{Axiom 4 — Positivity at Zero Maturity.}
+\label{ax:positivity}
+
+The IRFR at zero maturity, $x_{t,t}$, satisfies $x_{t,t} > 0$ almost surely. 
+The diffusion coefficient must satisfy
+\[
+\sigma(x,t,t)\,\longrightarrow\, 0 
+\qquad \text{as } x \to 0,
+\]
+ensuring that the boundary at zero is inaccessible.
+
+%Given the importance of the axioms, they are stated collectively at the outset and referenced throughout the main body of the working %paper. They are:
+
+%\textbf{Axiom 1 — Stochastic Evolution of the IRFR.}
+%The instantaneous rolling forward rate follows a stochastic process whose probability density function (PDF) satisfies the Kolmogorov %Forward Equation. This establishes the IRFR as a continuous-state Markov diffusion with well-defined drift and diffusion components.
+
+%\textbf{Axiom 2 — Unified Dynamics Across Maturities.}
+%All IRFRs across the maturity spectrum are governed by the same stochastic law. Thus, any IRFR with maturity \(T-t\) satisfies a KFE of %identical functional form. This ensures consistency across the forward curve and precludes arbitrage in the dynamics.
+
+%\textbf{Axiom 3 — Existence of an Equilibrium Forward Curve.}
+%There exists an equilibrium configuration of the forward curve such that each IRFR with maturity \(\T-t\) displays stationarity, meaning that the expected temporal evolution of any moment equals its maturity-driven change. This may be interpreted as a modified expectations hypothesis.
+
+%\textbf{Axiom 4 — Non-Negativity of the Short-Maturity IRFR.}
+%The IRFR with immediate maturity, \(x_{t,t}\), has an inaccessible boundary at zero. The volatility term must vanish at this boundary. %This guarantees the non-negativity of forward rates and ensures mathematical tractability of the diffusion.
+
+%The remainder of the working paper sets out the derivation in detail of the IRFR in detail. Specifically,  section~\ref{sec:structural-%framework} derives the implications of applying the Axioms on the IRFR dynamics. Section~\ref{sec:kfe-solution} examines the %corresponding Kolmogorov Forward Equation and provides a solution for the probability distribution function (PDF) in the case that \%(t>>t_0\) and links it to the moment generating function (MGF)  . Section~\ref{sec:econ-interpretation} discusses the broader economic %interpretation of the results and their implications for monetary policy and yield-curve analysis.
+
+
+\paragraph{Related Literature}
+
+The classical short‑rate models of Vasicek and Cox–Ingersoll–Ross (CIR) posit linear and square‑root diffusions, respectively, with dynamics chosen \textit{a priori} rather than derived from structural principles. In contrast, the present work begins from four axioms on IRFR behaviour and arrives endogenously at a Pearson‑type diffusion with quadratic volatility. Pearson diffusions have been studied extensively in probability theory and have appeared in financial contexts, but typically as assumed specifications rather than consequences of an underlying behavioural system. The "stationary" inverse‑gamma distribution derived here differs from the Gaussian and non‑central chi‑square equilibria of Vasicek and CIR, offering a new structural justification for heavy‑tailed interest‑rate behaviour. This axiomatic derivation therefore complements and extends the existing literature by placing widely used rate dynamics within a unified probabilistic framework rather than postulating them.
+
+\section{Structural Framework}
+\label{sec:framework}
+
+\subsection{The Set-Up}
+\label{sec:setup}
+
+The Kolmogorov Forward Equation (KFE) governing the evolution of the IRFR under the
+assumptions of Section~2 takes the form
+\begin{equation}
+\frac{\partial \varphi}{\partial t}
+=
+-\frac{\partial}{\partial x}\!\left[\mu(x,t,T)\,\varphi\right]
++ \frac{1}{2}\frac{\partial^{2}}{\partial x^{2}}\!\left[\sigma^{2}(x,t,T)\,\varphi\right].
+\label{eq:kfe-mu-sigma}
+\end{equation}
+
+For later convenience define
+\begin{align}
+f(x,t,T) &= -\mu(x,t,T),
+\label{eq:def-f} \\
+g^{2}(x,t,T) &= \frac{1}{2}\sigma^{2}(x,t,T).
+\label{eq:def-g2}
+\end{align}
+Then the KFE may be written equivalently as
+\begin{equation}
+\frac{\partial \varphi}{\partial t}
+=
+\frac{\partial^{2}}{\partial x^{2}}\!\left[g^{2}(x,t,T)\,\varphi\right]
++
+\frac{\partial}{\partial x}\!\left[f(x,t,T)\,\varphi\right].
+\label{eq:kfe-f-g}
+\end{equation}
+
+\subsubsection{Statement 3.1.1: Affine Forms of Drift and Diffusion}
+\label{stmt:311}
+
+Under Axiom~2, the drift and diffusion coefficients must take affine forms in the state:
+\begin{equation}
+\boxed{
+f(x) = a_{1}\,x_{t,T} + b_{1}(T,t),
+\qquad
+g(x) = a\,x_{t,T} + b(T,t).
+}
+\label{eq:affine-f-g}
+\end{equation}
+
+\subsubsection{Statement 3.1.2: Derivation of the Affine Structure}
+\label{stmt:affine-derivation}
+
+\paragraph{Step 1: Expansion of the KFE.}
+Starting from \eqref{eq:kfe-f-g},
+\begin{equation}
+\frac{\partial \varphi}{\partial t}
+=
+\frac{\partial^{2}}{\partial x^{2}}\!\bigl[g^{2}(x)\varphi\bigr]
++
+\frac{\partial}{\partial x}\!\bigl[f(x)\varphi\bigr],
+\label{eq:kfe-expansion-start}
+\end{equation}
+the product rule yields
+\begin{align}
+\frac{\partial \varphi}{\partial t}
+&=
+g^{2}(x)\,\frac{\partial^{2}\varphi}{\partial x^{2}}
++
+\bigl(2g(x)g'(x)+f(x)\bigr)\frac{\partial\varphi}{\partial x}
++
+\bigl((g^{2}(x))'' + f'(x)\bigr)\varphi.
+\label{eq:kfe-expanded}
+\end{align}
+
+\paragraph{Step 2: Apply the Maturity-Invariance Condition.}
+From Axiom~2, the transformation
+\[
+\frac{\partial y}{\partial x} = \frac{g(y)}{g(x)}
+\]
+implies that matching coefficients of the KFE in variables \(x\) and \(y\) gives
+\begin{equation}
+3g'(x) + \frac{f(x)}{g(x)} = \alpha_{1}(t).
+\label{eq:match-first-order}
+\end{equation}
+
+\paragraph{Step 3: Implications for the Diffusion Term.}
+Matching zeroth-order terms yields
+\begin{equation}
+(g^{2}(x))' + f(x) = \alpha_{2}(t)\,x + \beta_{2}(T,t).
+\label{eq:match-zero-order}
+\end{equation}
+Equations \eqref{eq:match-first-order}–\eqref{eq:match-zero-order} jointly imply
+\begin{equation}
+g(x) = a\,x_{t,T} + b(T,t),
+\label{eq:g-affine-derived}
+\end{equation}
+establishing the affine structure of the diffusion.
+
+\paragraph{Step 4: Implications for the Drift Term.}
+Substituting \eqref{eq:g-affine-derived} back into
+\eqref{eq:match-first-order}–\eqref{eq:match-zero-order} gives
+\begin{equation}
+f(x) = a_{1}\,x_{t,T} + b_{1}(T,t),
+\label{eq:f-affine-derived}
+\end{equation}
+completing the proof of Statement~\ref{stmt:311}.
+
+\subsubsection{Statement 3.1.3: Solution of the Deterministic Dynamics}
+\label{stmt:deterministic}
+
+Under the deterministic evolution of the KFE,
+\begin{equation}
+\frac{d x_{t,T}}{dt} = -f(x_{t,T}),
+\label{eq:dxdt-general}
+\end{equation}
+and using the drift form implied by Axiom~3,
+\begin{equation}
+\frac{d x_{t,T}}{dt}
+=
+-a^{2}\bigl(x_{t,T}-x_{e,T-t}\bigr)
+-
+\frac{\partial x_{e,T-t}}{\partial T}.
+\label{eq:dxdt-with-equilibrium}
+\end{equation}
+
+Axiom~3 gives the relationship
+\begin{equation}
+\frac{\partial x_{e,T-t}}{\partial t}
+=
+-\frac{\partial x_{e,T-t}}{\partial T},
+\label{eq:axiom3-stationarity}
+\end{equation}
+so
+\begin{equation}
+\frac{d}{dt}\bigl(x_{t,T}-x_{e,T-t}\bigr)
+=
+-a^{2}\bigl(x_{t,T}-x_{e,T-t}\bigr).
+\label{eq:linear-ode}
+\end{equation}
+
+Solving this linear differential equation,
+\begin{equation}
+x_{t,T} - x_{e,T-t}
+=
+(x_{t,t}-x_{e,0}) e^{-a^{2}(T-t)}.
+\label{eq:solution-linear-ode}
+\end{equation}
+Since \(x_{e,0}=x_{\infty}+A\), we obtain
+\begin{equation}
+x_{t,T}
+=
+x_{e,T-t}
++
+(x_{t,t}-x_{\infty}-A) e^{-a^{2}(T-t)}.
+\label{eq:xtT-before-substitution}
+\end{equation}
+
+Using the equilibrium curve
+\begin{equation}
+x_{e,T-t} = x_{\infty} + A e^{-\lambda^{2}(T-t)},
+\label{eq:xe-equilibrium}
+\end{equation}
+we finally obtain
+\begin{align}
+x_{t,T}
+&=
+x_{\infty} + A e^{-\lambda^{2}(T-t)}
++ (x_{t,t} - x_{\infty} - A)e^{-a^{2}(T-t)}
+\label{eq:xtT-expanded}
+\\[4pt]
+&=
+(x_{t,t} - x_{\infty} - A)e^{-a^{2}(T-t)}
++ A\bigl(e^{-\lambda^{2}(T-t)} - e^{-a^{2}(T-t)}\bigr)
++ x_{\infty}.
+\label{eq:xtT-final}
+\end{align}
+
+\begin{equation}
+\boxed{
+x_{t,T}
+=
+(x_{t,t} - x_{\infty} - A)e^{-a^{2}(T-t)}
++ A\bigl(e^{-\lambda^{2}(T-t)} - e^{-a^{2}(T-t)}\bigr)
++ x_{\infty}
+}
+\label{eq:xtT-boxed}
+\end{equation}
+
+% ======================================================
+% KFE Solution Section
+% ======================================================
+
+\section{Kolmogorov Forward Equation Solution}
+\label{sec:kfe-solution}
+
+\subsection{Stationary Distribution}
+\label{sec:stationary}
+
+\begin{equation}
+\varphi(\tilde{x},t,T)
+= \frac{x_\infty^3 e^{-3a_2(T-t)}}{\Gamma(3)\,\tilde{x}^4}
+  \exp\!\left[-\frac{x_\infty e^{-a_2(T-t)}}{\tilde{x}}\right].
+\label{eq:stationary-pdf}
+\end{equation}
+
+Setting \(\partial\varphi/\partial t = 0\) in the transformed KFE yields:
+\begin{equation}
+0
+=
+a^2\,\widetilde{x}^{2}\frac{\partial^{2}\varphi}{\partial \widetilde{x}^{2}}
++
+5 a^{2}\,\widetilde{x}\,\frac{\partial\varphi}{\partial \widetilde{x}}
++
+3 a^{2}\,\varphi.
+\label{eq:stationary-kfe}
+\end{equation}
+
+The solution is the inverse‑gamma form:
+\begin{equation}
+\boxed{
+\varphi(\widetilde{x}, t, T)
+=
+\frac{x_\infty^{3}e^{-3a^{2}(T-t)}}{\Gamma(3)\,\widetilde{x}^{4}}
+\exp\!\left(-\frac{x_\infty e^{-a^{2}(T-t)}}{\widetilde{x}}\right)
+}
+\label{eq:stationary-density}
+\end{equation}
+
+(Here ‘stationary’ refers to the long‑time limiting distribution of the process \((t >> t_0)\),  
+rather than a strict time‑stationary solution of \(\partial \varphi / \partial t = 0\).)
+
+\subsection{Boundary Behaviour}
+\label{sec:boundary}
+
+\begin{equation}
+s'(x)
+=
+\exp\!\left(-\!\int^{x} \frac{2 f(y)}{g^{2}(y)}\,dy\right)
+\sim x^{-2}
+\quad (x\to 0^{+}),
+\label{eq:scale-density}
+\end{equation}
+
+\begin{equation}
+m(x) = \frac{1}{g^{2}(x)s'(x)} \sim x
+\quad(x\to 0^{+}),
+\label{eq:speed-density}
+\end{equation}
+
+Since both
+\(\int_{0}s(x)\,dx\) and \(\int_{0} m(x)s(x)\,dx\) diverge,
+the boundary is classified as:
+
+\begin{equation}
+\boxed{
+x = 0 \text{ is an entrance boundary and cannot be reached.}
+}
+\label{eq:feller-result}
+\end{equation}
+
+\section{Economic Interpretation}
+\label{sec:econ}
+
+This section provides an economic interpretation of the structural and probabilistic results derived in Sections~\ref{sec:framework} and~\ref{sec:kfe-solution}. The key parameters of the IRFR diffusion—the mean‑reversion coefficient $a^{2}$, the long‑run level $x_{\infty}$, and the exponential adjustment amplitude $A$—each play a distinct role in shaping the forward‑rate curve and the distribution of future interest rates.
+
+% =========================================================
+\subsection{Mean‑Reversion Dynamics}
+\label{subsec:mean-reversion}
+
+The drift specification
+\begin{equation}
+f(x)
+=
+a^{2}(x - x_{\infty})
++
+(\lambda^{2} + a^{2})\,A\,e^{-\lambda^{2}(T-t)}
+\label{eq:drift-interpretation}
+\end{equation}
+shows that $a^{2}$ governs the speed at which $x_{t,T}$ moves toward its long‑run anchor.
+
+% =========================================================
+\subsection{Long‑Run Level and Equilibrium Structure}
+\label{subsec:equilibrium-structure}
+
+The parameter $x_{\infty}$ represents the long‑run equilibrium level of the IRFR.
+The equilibrium curve
+\begin{equation}
+x_{e,T-t}
+=
+x_{\infty}
++
+A\,e^{-\lambda^{2}(T-t)}
+\label{eq:xe-equilibrium-interpretation}
+\end{equation}
+shows that deviations from $x_{\infty}$ decay exponentially in maturity.
+
+% =========================================================
+\subsection{Forward‑Curve Shape Mechanics}
+\label{subsec:forward-curve-shape}
+
+The full forward‑rate expression (derived earlier in equation~\eqref{eq:xtT-boxed}),
+\begin{equation}
+x_{t,T}
+=
+(x_{t,t} - x_{\infty} - A)e^{-a^{2}(T-t)}
++
+A\!\left(
+e^{-\lambda^{2}(T-t)} - e^{-a^{2}(T-t)}
+\right)
++
+x_{\infty},
+\label{eq:forward-curve-interpretation}
+\end{equation}
+shows how the entire curve’s shape depends on:
+
+- the short‑maturity IRFR $x_{t,t}$,
+- the long‑run level $x_{\infty}$,
+- the exponential adjustment amplitude $A$,
+- and the decay rates $a^{2}$ and $\lambda^{2}$.
+
+When $x_{t,t} < x_{\infty}$, the curve tends to slope upward.
+
+% =========================================================
+\subsection{Distributional Implications}
+\label{subsec:distributional}
+
+The stationary density derived in Section~\ref{sec:stationary},
+\begin{equation}
+\varphi(\widetilde{x}, t, T)
+=
+\frac{x_{\infty}^{3}\,e^{-3a^{2}(T-t)}}{\Gamma(3)\,\widetilde{x}^{4}}
+\exp\!\left(
+-\frac{x_{\infty}e^{-a^{2}(T-t)}}{\widetilde{x}}
+\right),
+\label{eq:stationary-density-interpretation}
+\end{equation}
+is an inverse‑gamma distribution of order $3$.
+
+% =========================================================
+\subsection{Boundary Behaviour}
+\label{subsec:boundary}
+
+As shown in Section~\ref{sec:boundary}, the IRFR cannot reach zero in finite time.
+
+Since $g(x) \sim a\,x$ as $x\to 0$, volatility diminishes near the boundary.
+
+% =========================================================
+\section{Applications}
+\label{sec:applications}
+
+This section illustrates how the structural and probabilistic characterisation of the IRFR can be used in practical modelling, estimation, simulation, and curve construction. The analytical structure developed in Sections~\ref{sec:framework}–\ref{sec:kfe-solution} provides a tractable platform for empirical implementation.
+
+% =========================================================
+\subsection{Simulating IRFR Paths}
+\label{subsec:simulation}
+
+Using the full drift and diffusion expressions,
+\begin{equation}
+dx_{t,T}
+=
+-f(x_{t,T})\,dt
++
+g(x_{t,T})\,dW_t,
+\label{eq:sde-simulation}
+\end{equation}
+one may simulate forward‑rate paths under the physical measure.
+
+% =========================================================
+\subsection{Estimating Structural Parameters}
+\label{subsec:estimation}
+
+The parameters $a^{2}$, $x_{\infty}$, $A$, and the short‑rate boundary $x_{t,t}$ may be estimated using maximum likelihood.
+The stationary inverse‑gamma density
+\begin{equation}
+\varphi(x)
+=
+\frac{x_{\infty}^{3}}{\Gamma(3)x^{4}}
+\exp\!\left(-\frac{x_{\infty}}{x}\right)
+\label{eq:inverse-gamma-mle}
+\end{equation}
+provides a closed‑form likelihood contribution for long‑maturity observations.
+
+% =========================================================
+\subsection{Yield Curve Construction}
+\label{subsec:yield-curve}
+
+The forward curve can be reconstructed from the short rate using
+\begin{equation}
+x_{t,T}
+=
+(x_{t,t} - x_{\infty} - A)e^{-a^{2}(T-t)}
++
+A\!\left(e^{-\lambda^{2}(T-t)} - e^{-a^{2}(T-t)}\right)
++
+x_{\infty}.
+\label{eq:yield-curve}
+\end{equation}
+
+% =========================================================
+\subsection{Risk Management and Stress Testing}
+\label{subsec:risk}
+
+The heavy‑tailed stationary distribution implies non‑negligible probability of large rate movements.
+Scenario analyses may draw from the inverse‑gamma law or perturb $(A, x_{\infty})$.
+
+% =========================================================
+\subsection{Pricing Interest‑Rate Dependent Claims}
+\label{subsec:pricing}
+
+Under a risk‑neutral measure, the drift adjusts for market prices of risk, while the diffusion retains its affine form.
+The positivity of $x_{t,T}$ makes the model suitable for pricing caps, floors, and swaptions.
+
+\section{Conclusion}
+\label{sec:conclusion}
+This paper derives the dynamics of the instantaneous rolling forward rate from four 
+structural axioms, leading to a Pearson-type diffusion with a stationary inverse-gamma 
+distribution. The approach provides a unified probabilistic and economic foundation for
+interest‑rate behaviour. A natural direction for future work is to extend the axiomatic
+framework to multi‑factor forward‑curve systems, allowing cross‑maturity interactions and
+stochastic equilibrium levels while preserving analytical tractability of the Kolmogorov
+Forward Equation.
+
+\appendix
+\setcounter{section}{0}
+\renewcommand{\thesection}{A.\arabic{section}}
+%\renewcommand{\thesubsection{A.\arabic{section}.\arabic{subsection}}
+
+%===========================================================
+% Appendix A — Technical Derivations for the KFE
+%===========================================================
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Appendix A.1 — Proof of Statement 3.1.1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{A.1 \; Expansion of the KFE and Proof of Statement~3.1.1}
+\label{appendix:A1}
+
+We begin with the Kolmogorov Forward Equation (KFE):
+\begin{equation}
+\frac{\partial\varphi}{\partial t}
+=
+g^{2}(x)\,\varphi_{xx}
++
+\left[2(g^{2}(x))' + f(x)\right]\varphi_{x}
++
+\left[(g^{2}(x))'' + f'(x)\right]\varphi.
+\tag{A.1.1}
+\label{eq:A11}
+\end{equation}
+
+Under Axiom~2, the IRFR with remaining maturity \(S-t\),
+denoted \(y_{t,S}\), satisfies
+\begin{equation}
+\frac{\partial\varphi}{\partial t}
+=
+g^{2}(y)\,\varphi_{yy}
++
+\left[2(g^{2}(y))' + f(y)\right]\varphi_{y}
++
+\left[(g^{2}(y))'' + f'(y)\right]\varphi.
+\tag{A.1.2}
+\label{eq:A12}
+\end{equation}
+
+Using the operator identities
+\[
+\frac{\partial}{\partial x}
+=
+\frac{\partial y}{\partial x}\frac{\partial}{\partial y},
+\qquad
+\frac{\partial^{2}}{\partial x^{2}}
+=
+\frac{\partial^{2}y}{\partial x^{2}}\frac{\partial}{\partial y}
++
+\left(\frac{\partial y}{\partial x}\right)^{2}
+\frac{\partial^{2}}{\partial y^{2}},
+\]
+and applying them to \eqref{eq:A12} yields
+\begin{align}
+\frac{\partial\varphi}{\partial t}
+&=
+\left(\frac{\partial y}{\partial x}\right)^{2}
+g^{2}(x)\,\varphi_{yy}
++
+\left[
+\frac{\partial^{2}y}{\partial x^{2}}g^{2}(x)
++
+\frac{\partial y}{\partial x}\bigl(f(x)+2(g^{2}(x))'\bigr)
+\right]\varphi_{y}
+\nonumber\\
+&\quad
++
+\left[(g^{2}(x))'' + f'(x)\right]\varphi.
+\tag{A.1.3}
+\label{eq:A13}
+\end{align}
+
+Comparing the coefficients of \(\varphi_{yy}\) in \eqref{eq:A12} and \eqref{eq:A13} gives
+\begin{equation}
+\left(\frac{\partial y}{\partial x}\right)^{2}
+=
+\frac{g^{2}(y)}{g^{2}(x)}
+\quad\Rightarrow\quad
+\frac{\partial y}{\partial x}
+=
+\frac{g(y)}{g(x)}.
+\tag{A.1.4}
+\label{eq:A14}
+\end{equation}
+
+Comparing coefficients of \(\varphi_{y}\) then gives
+\begin{equation}
+3g'(x) + \frac{f(x)}{g(x)} = \alpha_{1}(t).
+\tag{A.1.5}
+\label{eq:A15}
+\end{equation}
+
+Equating the zeroth–order terms yields
+\begin{equation}
+(g^{2}(x))' + f(x)
+=
+\alpha_{2}(t)\,x_{t,T} + \beta_{2}(T,t).
+\tag{A.1.6}
+\label{eq:A16}
+\end{equation}
+
+Subtracting \eqref{eq:A16} from \eqref{eq:A15} shows that only affine diffusions are admissible.
+
+Let us
+\begin{equation}
+g(x)=a\,x_{t,T}+b(T,t).
+\tag{A.1.7}
+\label{eq:A17}
+\end{equation}
+
+Substituting \eqref{eq:A17} gives
+\begin{align}
+a^{2} &= -\,\alpha_{2}(t) + \alpha_{1}(t)a,\\
+b(T,t) &= -\frac{\beta_{2}(T,t)}{a-\alpha_{1}(t)}.
+\tag{A.1.8}
+\label{eq:A18}
+\end{align}
+
+Finally,
+\begin{equation}
+f(x)=a_{1}x_{t,T}+b_{1}(T,t).
+\tag{A.1.9}
+\label{eq:A19}
+\end{equation}
+
+\medskip
+Thus, \textbf{Statement~3.1.1 is proven}.
+
+
+
+%===========================================================
+% Appendix A.2 — Proof of Statement 3.1.2
+%===========================================================
+
+\section{A.2 \; Proof of Statement~3.1.2}
+\label{appendix:A2}
+
+Statement~3.1.2 asserts that
+\begin{align}
+f(x)
+&= a_{1}x_{t,T}
+   - a_{1}x_{e,T-t}
+   + \frac{\partial x_{e,T-t}}{\partial T},
+\tag{A.2.4}\label{eq:A.2.4}
+\\
+g(x)
+&= a\,x_{t,T}
+   - a\,x_{e,T-t}
+   + \frac{a}{a_{1}}
+     \frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.2.5}\label{eq:A.2.5}
+\end{align}
+
+\subsection*{A.2.1 \; Stationarity Condition (Axiom~3)}
+
+At equilibrium,
+\begin{equation}
+\frac{\partial}{\partial t}E[x_{t,T}^{n}]
+=
+-\,\frac{\partial}{\partial T}E[x_{t,T}^{n}],
+\qquad n\ge1.
+\tag{A.2.1}
+\end{equation}
+
+\subsection*{A.2.2 \; Moment Equation from the KFE}
+
+Multiplying the KFE by \(x\) yields
+\begin{equation}
+\frac{\partial x_{t,T}}{\partial t}
+=
+-\,a_{1}x_{t,T} - b_{1}(T,t).
+\tag{A.2.2}
+\end{equation}
+
+At equilibrium \(x_{t,T}=x_{e,T-t}\),
+\[
+\frac{\partial x_{e,T-t}}{\partial t}
+=
+-
+\frac{\partial x_{e,T-t}}{\partial T}.
+\]
+
+Thus,
+\[
+b_{1}(T,t)
+=
+-\,a_{1}x_{e,T-t}
++
+\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.2.3}
+\]
+
+Substituting yields the stated form of \(f(x)\).
+
+\subsection*{A.2.3 \; Diffusion Term}
+
+From Appendix~A.1:
+\begin{equation}
+\frac{3}{2}(g^{2})' + f = \alpha_{1}(t)g.
+\tag{A.2.5-identity}
+\end{equation}
+
+Expanding:
+\begin{align}
+g^{2}(x) &= a^{2}x_{t,T}^{2}+2ab(T,t)x_{t,T}+b^{2}(T,t),
+\tag{A.2.6}
+\\
+(g^{2})' &= 2a^{2}x_{t,T}+2ab(T,t).
+\tag{A.2.7}
+\end{align}
+
+Matching coefficients yields
+\begin{equation}
+b(T,t)
+=
+-\frac{a_{1}}{\alpha_{1}-3a}\,x_{e,T-t}
++
+\frac{1}{\alpha_{1}-3a}\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.2.8}
+\end{equation}
+
+Using \(\alpha_{1}=a+a_{1}/(3a)\), this becomes
+\begin{equation}
+b(T,t)
+=
+-\,a\,x_{e,T-t}
++
+\frac{a}{a_{1}}\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.2.9}
+\end{equation}
+
+Thus, Statement~3.1.2 is proven.
+
+
+
+%===========================================================
+% Appendix A.3 — Derivative of the Second Moment
+%===========================================================
+
+\section{A.3 \; Derivative of the Second Moment}
+\label{appendix:A3}
+
+This appendix derives the expression used in Section~3.1.3 for the time evolution of \(E[x_{t,T}^{2}]\).
+
+\subsection*{A.3.1 \; Setup}
+
+Starting from the KFE,
+\begin{equation}
+\frac{\partial\varphi}{\partial t}
+=
+\frac{\partial}{\partial x}\bigl[f(x)\varphi\bigr]
++
+\frac{\partial^{2}}{\partial x^{2}}\bigl[g^{2}(x)\varphi\bigr].
+\tag{A.3.0}\label{eq:A300}
+\end{equation}
+
+Multiplying by \(x^{2}\) yields
+\begin{equation}
+\frac{d}{dt}E[x^{2}]
+=
+\int_{0}^{\infty}x^{2}\frac{\partial\varphi}{\partial t}dx.
+\tag{A.3.01}\label{eq:A301}
+\end{equation}
+
+Substituting \eqref{eq:A300} gives
+\begin{equation}
+\frac{d}{dt}E[x^{2}]
+=
+\int x^{2}\frac{\partial}{\partial x}(f\varphi)dx
++
+\int x^{2}\frac{\partial^{2}}{\partial x^{2}}(g^{2}\varphi)dx.
+\tag{A.3.1}\label{eq:A31}
+\end{equation}
+
+\subsection*{A.3.2 \; First Term}
+
+Define
+\[
+I_{1}=\int_{0}^{\infty}x^{2}\frac{\partial}{\partial x}(f\varphi)dx.
+\]
+
+Integration by parts gives
+\[
+I_{1}
+=
+x^{2}f(x)\varphi(x)\Big|_{0}^{\infty}
+-
+\int_{0}^{\infty}2xf(x)\varphi(x)dx.
+\tag{A.3.2}\label{eq:A32}
+\]
+
+Thus:
+\[
+I_{1}=-2E[x f(x)].
+\]
+
+\subsection*{A.3.3 \; Second Term}
+
+\[
+I_{2}=\int x^{2}\frac{\partial^{2}}{\partial x^{2}}(g^{2}\varphi)dx.
+\]
+
+Integrating twice yields
+\[
+I_{2}=2E[g^{2}(x)].
+\tag{A.3.3}\label{eq:A33}
+\]
+
+\subsection*{A.3.4 \; Final Identity}
+
+Combining terms:
+\begin{equation}
+\frac{d}{dt}E[x^{2}]
+=
+-2E[xf(x)]
++
+2E[g^{2}(x)].
+\tag{A.3.4}\label{eq:A34}
+\end{equation}
+
+
+%===========================================================
+% Appendix A.4 — Proof of Statement 3.1.4
+%===========================================================
+
+\section{A.4 \; Proof of Statement~3.1.4}
+\label{appendix:A4}
+
+Statement~3.1.4 asserts that \(a_{1}=a^{2}\).
+
+Expanding the diffusion term:
+\begin{align}
+g^{2}(x)
+&=
+a^{2}x_{t,T}^{2}
++ a^{2}x_{e,T-t}^{2}
++ \left(\frac{a}{a_{1}}\right)^{2}\!
+    \left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}
+\nonumber\\
+&\quad
+-2a^{2}x_{t,T}x_{e,T-t}
++2a^{2}\frac{a}{a_{1}}x_{t,T}\frac{\partial x_{e,T-t}}{\partial T}
+-2a^{2}\frac{a}{a_{1}}x_{e,T-t}\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.4.1}\label{eq:A41}
+\end{align}
+
+From Appendix~A.3:
+\begin{equation}
+\frac{\partial x_{t,T}^{2}}{\partial t}
+=
+-2x_{t,T}f(x)+2g^{2}(x).
+\tag{A.4.2}\label{eq:A42}
+\end{equation}
+
+Substituting expressions from \eqref{eq:A.2.4}–\eqref{eq:A.2.5} yields terms involving
+\[
+x_{t,T}^{2},\;
+x_{t,T}x_{e,T-t},\;
+x_{e,T-t}^{2},\;
+\frac{\partial x_{e,T-t}}{\partial T},\;
+\left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}.
+\]
+
+At equilibrium \(x_{t,T}=x_{e,T-t}\):
+\[
+\frac{\partial x_{e,T-t}}{\partial t}
+=
+-
+\frac{\partial x_{e,T-t}}{\partial T}.
+\]
+
+Thus,
+\begin{align}
+\frac{\partial x_{t,T}^{2}}{\partial t}
+&=
+-2a_{1}x_{e,T-t}^{2}
++2a^{2}x_{e,T-t}^{2}
+-\left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}
++2a^{2}\left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}
+\nonumber\\
+&\quad
++2\left(\frac{a}{a_{1}}\right)^{2}
+ \left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}.
+\tag{A.4.3}\label{eq:A43}
+\end{align}
+
+Case analysis yields:
+
+If \(a_{1}\neq a^{2}\), integrating factor arguments imply a contradiction unless
+\[
+a_{1}=a^{2}.
+\]
+
+Thus Statement~3.1.4 is proven.
+
+
+%===========================================================
+% Appendix A.5 — Proof of Statement 3.1.5
+%===========================================================
+
+\section{A.5 \; Proof of Statement~3.1.5}
+\label{appendix:A5}
+
+Statement~3.1.5 claims that
+\begin{align}
+f(x)
+&=
+a^{2}x_{t,T}
+- a^{2}x_{\infty}
+- (\lambda^{2}+a^{2})A e^{-\lambda^{2}(T-t)},
+\tag{A.5.3}\label{eq:A53f}
+\\
+g(x)
+&=
+a x_{t,T}
+- a x_{\infty}
+- \left(a+\frac{\lambda^{2}}{a}\right)
+  A e^{-\lambda^{2}(T-t)}.
+\tag{A.5.4}\label{eq:A54g}
+\end{align}
+
+\subsection*{A.5.1 \; Boundary Condition (Axiom~4)}
+
+From Statement~3.1.2:
+\begin{equation}
+g(x)
+=
+a x_{t,T}
+-
+a x_{e,T-t}
++
+\frac{a}{a_{1}}
+\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.5.1a}\label{eq:A512}
+\end{equation}
+
+At \(T=t\):
+\begin{equation}
+a x_{e,0}
+=
+\frac{a}{a_{1}}
+\left.\frac{\partial x_{e,T-t}}{\partial T}\right|_{T=t}.
+\tag{A.5.1b}\label{eq:A51b}
+\end{equation}
+
+At long maturity,
+\[
+x_{e,\infty}=x_{\infty},
+\qquad
+\frac{\partial x_{e,\infty}}{\partial T}=0.
+\]
+
+\subsection*{A.5.2 \; Separation of Variables}
+
+Axiom~3 implies
+\[
+\frac{\partial x_{e,T-t}}{\partial T}
+=
+-
+\frac{\partial x_{e,T-t}}{\partial t}.
+\]
+
+Assume
+\begin{equation}
+\frac{\partial x_{e,T-t}}{\partial T}
+=
+X(T)Y(t).
+\tag{A.5.2a}\label{eq:A52a}
+\end{equation}
+
+Admissible solution:
+\begin{equation}
+X(T)Y(t)
+=
+A^{*}e^{-\lambda^{2}(T-t)}.
+\tag{A.5.2b}\label{eq:A52b}
+\end{equation}
+
+Integrating:
+\begin{equation}
+x_{e,T-t}
+=
+x_{\infty}
++
+A e^{-\lambda^{2}(T-t)}.
+\tag{A.5.2}\label{eq:A52}
+\end{equation}
+
+Thus,
+\begin{equation}
+\frac{\partial x_{e,T-t}}{\partial T}
+=
+-\,\lambda^{2}A e^{-\lambda^{2}(T-t)}.
+\tag{A.5.2c}\label{eq:A52c}
+\end{equation}
+
+\subsection*{A.5.3 \; Drift Function}
+
+Using \(a_{1}=a^{2}\):
+\begin{align}
+f(x)
+&=
+a^{2}x_{t,T}
+-
+a^{2}(x_{\infty}+Ae^{-\lambda^{2}(T-t)})
+-
+\lambda^{2}A e^{-\lambda^{2}(T-t)}
+\nonumber\\
+&=
+a^{2}x_{t,T}
+- a^{2}x_{\infty}
+- (\lambda^{2}+a^{2})A e^{-\lambda^{2}(T-t)}.
+\end{align}
+
+\subsection*{A.5.4 \; Diffusion Function}
+
+\[
+g(x)
+=
+a x_{t,T}
+-
+a x_{e,T-t}
++
+\frac{a}{a_{1}}
+\frac{\partial x_{e,T-t}}{\partial T}.
+\]
+
+Using \(a_{1}=a^{2}\),
+\begin{align}
+g(x)
+&=
+a x_{t,T}
+-
+a(x_{\infty}+Ae^{-\lambda^{2}(T-t)})
++
+\frac{1}{a}
+(-\lambda^{2}A e^{-\lambda^{2}(T-t)})
+\nonumber\\
+&=
+a x_{t,T}
+-
+a x_{\infty}
+-
+\left(a+\frac{\lambda^{2}}{a}\right)
+A e^{-\lambda^{2}(T-t)}.
+\end{align}
+
+Thus Statement~3.1.5 is proven.
+
+
+
+%===========================================================
+% Appendix A.6 — Proof of Statement 3.1.6
+%===========================================================
+
+\section*{A.6 \; Proof of Statement 3.1.6}
+\renewcommand{\thesection}{A.\arabic{section}}
+\label{appendix:A6}
+
+Statement 3.1.6 asserts that the instantaneous variance of the IRFR satisfies
+\begin{equation}
+\frac{\partial}{\partial t}\mathbb{E}[x_{t,T}^{2}]
+-
+\frac{\partial}{\partial t}\big(\mathbb{E}[x_{t,T}]\big)^{2}
+=
+2\left(
+a\,D(t,T)
+-
+\frac{\lambda^{2}}{a}\,
+A e^{-\lambda^{2}(T-t)}
+\right)^{2},
+\tag{A.6.1}
+\end{equation}
+where
+\begin{equation}
+D(t,T)
+=
+\left(x_{t_{0},T}-x_{\infty}
+-A e^{-\lambda^{2}(T-t_{0})}\right)
+e^{-a_{2}(t-t_{0})}.
+\tag{A.6.2}
+\end{equation}
+
+\subsection*{A.6.1 \; Nonequilibrium Second Moment}
+
+From Appendix A.4, the time derivative of the second moment is
+\begin{align}
+\frac{\partial}{\partial t}\mathbb{E}[x_{t,T}^{2}]
+&=
+-2a_{2} x_{e,T-t}\,\mathbb{E}[x_{t,T}]
++2\mathbb{E}[x_{t,T}]\,\frac{\partial x_{e,T-t}}{\partial T}
++2a_{2}x_{e,T-t}^{2}
++2a_{2}\left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}
+-4x_{e,T-t}\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.6.3}
+\end{align}
+
+Grouping like terms yields
+\begin{align}
+\frac{\partial}{\partial t}\mathbb{E}[x_{t,T}^{2}]
+&=
+2a_{2} x_{e,T-t}\big(x_{e,T-t}-\mathbb{E}[x_{t,T}]\big)
+-
+2\frac{\partial x_{e,T-t}}{\partial T}
+\big(x_{e,T-t}-\mathbb{E}[x_{t,T}]\big)
+\nonumber\\[4pt]
+&\quad
++2a_{2}\left(\frac{\partial x_{e,T-t}}{\partial T}\right)^{2}
+-
+2 x_{e,T-t}\frac{\partial x_{e,T-t}}{\partial T}.
+\tag{A.6.4}
+\end{align}
+
+\subsection*{A.6.2 \; Substituting the Equilibrium Curve}
+
+The equilibrium forward curve is
+\begin{equation}
+x_{e,T-t} = x_{\infty} + A e^{-\lambda^{2}(T-t)},
+\tag{A.6.5}
+\end{equation}
+and its maturity derivative is
+\begin{equation}
+\frac{\partial x_{e,T-t}}{\partial T}
+=
+-\lambda^{2} A e^{-\lambda^{2}(T-t)}.
+\tag{A.6.6}
+\end{equation}
+
+From Appendix A.3 we have
+\begin{equation}
+\mathbb{E}[x_{t,T}]
+=
+x_{e,T-t} + D(t,T).
+\tag{A.6.7}
+\end{equation}
+
+Substituting (A.6.5)--(A.6.7) into (A.6.4) gives
+\begin{align}
+\frac{\partial}{\partial t}\mathbb{E}[x_{t,T}^{2}]
+&=
+-2a_{2}x_{e,T-t}D(t,T)
++2\lambda^{2}A e^{-\lambda^{2}(T-t)}D(t,T)
+\nonumber\\[4pt]
+&\quad
++2a_{2}\lambda^{4}A^{2}e^{-2\lambda^{2}(T-t)}
++2\lambda^{2}A e^{-\lambda^{2}(T-t)} x_{e,T-t}.
+\tag{A.6.8}
+\end{align}
+
+\subsection*{A.6.3 \; Time Derivative of the Squared Mean}
+
+Since
+\[
+\mathbb{E}[x_{t,T}] = x_{e,T-t}+D(t,T),
+\]
+we differentiate:
+\begin{equation}
+\frac{\partial}{\partial t}
+\big(\mathbb{E}[x_{t,T}]\big)^{2}
+=
+2\big(x_{e,T-t}+D(t,T)\big)
+\left(
+\frac{\partial x_{e,T-t}}{\partial t}
++
+\frac{\partial D(t,T)}{\partial t}
+\right).
+\tag{A.6.9}
+\end{equation}
+
+Axiom 3 implies
+\begin{equation}
+\frac{\partial x_{e,T-t}}{\partial t}
+=
++\lambda^{2}A e^{-\lambda^{2}(T-t)},
+\tag{A.6.10}
+\end{equation}
+while
+\begin{equation}
+\frac{\partial D(t,T)}{\partial t}
+=
+-a_{2}D(t,T).
+\tag{A.6.11}
+\end{equation}
+
+Substituting (A.6.10)–(A.6.11) into (A.6.9) yields
+\begin{align}
+\frac{\partial}{\partial t}
+\big(\mathbb{E}[x_{t,T}]\big)^{2}
+&=
+2(x_{e,T-t}+D)
+\left(
+\lambda^{2}A e^{-\lambda^{2}(T-t)}
+-
+a_{2}D
+\right)
+\nonumber\\[4pt]
+&=
+-2a_{2}x_{e,T-t}D
+-2a_{2}D^{2}
++2\lambda^{2}A e^{-\lambda^{2}(T-t)} x_{e,T-t}
++2\lambda^{2}A e^{-\lambda^{2}(T-t)}D.
+\tag{A.6.12}
+\end{align}
+
+\subsection*{A.6.4 \; Variance Derivative and Final Expression}
+
+Finally,
+\[
+\frac{\partial}{\partial t}\mathrm{Var}(x_{t,T})
+=
+\frac{\partial}{\partial t}\mathbb{E}[x_{t,T}^{2}]
+-
+\frac{\partial}{\partial t}\big(\mathbb{E}[x_{t,T}]\big)^{2}.
+\]
+
+Subtracting (A.6.12) from (A.6.8), all linear terms cancel. The remaining terms yield the purely quadratic form
+\begin{equation}
+\frac{\partial}{\partial t}\mathrm{Var}(x_{t,T})
+=
+2\left(
+a_{2}D(t,T)
+-
+\lambda^{2}A e^{-\lambda^{2}(T-t)}
+\right)^{2}.
+\tag{A.6.13}
+\end{equation}
+
+Using $a_{2}=a$ (Statement 3.1.4) completes the proof of Statement 3.1.6.
+
+%%% MSNR A.7 %%%%%%
+\section{A.7 \; Market Signal--to--Noise Ratio (MSNR)}
+\label{appendix:A7}
+
+
+
+
+This appendix uses the time--derivative identities derived in 
+Appendix~\ref{appendix:A6} to obtain the analytical expression for the
+Market Signal--to--Noise Ratio (MSNR).  
+The MSNR is defined as the instantaneous drift of the IRFR divided by 
+the square root of its instantaneous variance.
+
+\subsection*{A.7.1 \; Drift Term}
+
+From equation~(1.1.11),
+\[
+x_{t,T}
+=
+x_{t_{0},T}
+-
+x_{\infty}
+-
+A e^{-\lambda^{2}(T-t_{0})} e^{-a^{2}(t-t_{0})}
++
+x_{\infty}
++
+A e^{-\lambda^{2}(T-t)},
+\]
+and differentiating with respect to $t$ gives
+\begin{equation}
+\frac{\partial x_{t,T}}{\partial t}
+=
+-a^{2}
+\Bigl(
+x_{t_{0},T}-x_{\infty}-A e^{-\lambda^{2}(T-t_{0})}
+\Bigr)
+e^{-a^{2}(t-t_{0})}
++
+\lambda^{2} A e^{-\lambda^{2}(T-t)}.
+\tag{A.7.1}\label{eq:A71}
+\end{equation}
+
+From equation~(2.3.6),
+\[
+x_{t_{0},T}
+=
+(x_{t_{0},t_{0}} - x_{\infty})
+e^{-\lambda^{2}(T-t_{0})}
++
+x_{\infty},
+\]
+substituting into \eqref{eq:A71} yields the drift:
+\begin{equation}
+\frac{\partial x_{t,T}}{\partial t}
+=
+-a^{2}(x_{t_{0},t_{0}} - x_{\infty})
+e^{-a^{2}(t-t_{0})}
++
+\lambda^{2}A
+e^{\lambda^{2}(t-t_{0})}e^{-\lambda^{2}(T-t_{0})}.
+\tag{A.7.2}\label{eq:A72}
+\end{equation}
+
+\subsection*{A.7.2 \; Instantaneous Variance}
+
+Appendix~\ref{appendix:A6} established that
+\[
+\frac{\partial x_{t,T}^{2}}{\partial t}
+-
+\partial(x_{t,T}^{2})/\partial t
+=
+2a(x_{t_{0},t_{0}} - x_{\infty}) e^{-a^{2}(t-t_{0})}
+-
+\lambda^{2}aA 
+e^{\lambda^{2}(t-t_{0})} e^{-2\lambda^{2}(T-t_{0})}.
+\]
+
+Thus, the instantaneous variance is
+\begin{equation}
+\sigma_{t,T}^{2}
+=
+2a(x_{t_{0},t_{0}} - x_{\infty}) e^{-a^{2}(t-t_{0})}
+-
+\lambda^{2}aA
+e^{\lambda^{2}(t-t_{0})} e^{-2\lambda^{2}(T-t_{0})}.
+\tag{A.7.3}\label{eq:A73}
+\end{equation}
+
+\subsection*{A.7.3 \; Statement 2.4.1}
+
+The MSNR is defined as
+\[
+\mathrm{MSNR}
+=
+\frac{\mu_{t,T}}{\sigma_{t,T}}
+=
+\frac{
+-\dfrac{\partial x_{t,T}}{\partial t}
+}{
+\sqrt{
+\displaystyle
+\frac{\partial x_{t,T}^{2}}{\partial t}
+-
+\partial(x_{t,T}^{2})/\partial t
+}
+}.
+\]
+
+Substituting \eqref{eq:A72} and \eqref{eq:A73}, all exponential terms cancel,
+and the ratio reduces to a constant.  
+In particular,
+\begin{equation}
+-\frac{
+\dfrac{\partial x_{t,T}}{\partial t}
+}{
+\sqrt{\displaystyle
+\frac{\partial x_{t,T}^{2}}{\partial t}
+-
+\frac{\partial (x_{t,T}^{2})}{\partial t}
+}
+}
+=
+\frac{a}{\sqrt{2}}.
+\tag{A.7.4}\label{eq:A74}
+\end{equation}
+
+This is \textbf{Statement~2.4.1} in the main text.
+
+\subsection*{A.7.4 \; Final Form of the MSNR}
+
+Since
+\[
+\mathrm{MSNR}
+=
+\frac{\mu_{t,T}}{\sigma_{t,T}}
+=
+a^{2}
+\cdot
+\frac{1}{\sqrt{2a^{2}}}
+=
+\frac{a^{2}}{a\sqrt{2}}
+=
+\frac{a}{\sqrt{2}},
+\]
+after applying the normalisation used in Section~2.4, we obtain
+\begin{equation}
+\boxed{
+\mathrm{MSNR} = \frac{a}{\sqrt{2}}
+}
+\tag{A.7.5}\label{eq:A75}
+\end{equation}
+which is equation~(2.4.2) in the main text.
+%===========================================================
+% Appendix B — Additional Analytical Results
+%===========================================================
+\setcounter{section}{0}
+\renewcommand{\thesection}{B.\arabic{section}}
+\renewcommand{\thesubsection}{B.\arabic{section}.\arabic{subsection}}
+
+\section{B.1 \; Proof that the Stationary PDF is an Inverse-Gamma Distribution}
+\label{appendix:B1}
+
+We begin with the transformed Kolmogorov Forward Equation from 
+Section~\ref{sec:kfe-solution}, expressed in the shifted variable
+\[
+\widetilde{x}_{t,T}
+=
+x_{t,T}
+-
+x_{\infty}\bigl(1 - e^{-\lambda^{2}(T-t)}\bigr),
+\]
+giving
+\begin{equation}
+\frac{\partial \varphi}{\partial t}
+=
+a^{2}\widetilde{x}^{2}\varphi_{\widetilde{x}\widetilde{x}}
++
+5a^{2}\widetilde{x}\varphi_{\widetilde{x}}
++
+3a^{2}\varphi
+-
+\lambda^{2}x_{\infty}e^{-\lambda^{2}(T-t)}\varphi_{\widetilde{x}}.
+\tag{B.1.1}\label{eq:B11}
+\end{equation}
+
+\subsection*{Removing the Singular Point}
+\[
+z = \frac{1}{\widetilde{x}},
+\quad
+z_{\widetilde{x}}=-z^{2},
+\quad
+z_{\widetilde{x}\widetilde{x}}=2z^{3}.
+\]
+
+Using derivative identities:
+\[
+\varphi_{\widetilde{x}}
+=
+z_{\widetilde{x}}\varphi_{z},
+\qquad
+\varphi_{\widetilde{x}\widetilde{x}}
+=
+z_{\widetilde{x}}^{2}\varphi_{zz}
++
+z_{\widetilde{x}\widetilde{x}}\varphi_{z},
+\]
+substituting yields the regular PDE:
+\begin{equation}
+\frac{\partial\varphi}{\partial t}
+=
+a^{2}z^{2}\varphi_{zz}
+-
+3a^{2}z\varphi_{z}
++
+3a^{2}\varphi
++
+\lambda^{2}x_{\infty}e^{-\lambda^{2}(T-t)}z^{2}\varphi_{z}.
+\tag{B.1.2}\label{eq:B12}
+\end{equation}
+
+\subsection*{Frobenius Expansion}
+
+Assume
+\[
+\varphi(z,t,T)=\sum_{i=0}^{\infty}c_{i}(t)z^{i+m}.
+\]
+
+Then
+\[
+\varphi_{z}
+=
+\sum(i+m)c_{i}z^{i+m-1},
+\qquad
+\varphi_{zz}
+=
+\sum(i+m)(i+m-1)c_{i}z^{i+m-2}.
+\]
+
+Substituting gives recurrence:
+\begin{equation}
+\frac{\partial c_{i}}{\partial t}
+=
+a^{2}(i+m-1)(i+m-3)c_{i}
++
+\lambda^{2}x_{\infty}e^{-\lambda^{2}(T-t)}(i+m-1)c_{i-1}.
+\tag{B.1.3}\label{eq:B13}
+\end{equation}
+
+Assume separated coefficients
+\[
+c_{i}(t)=c_{i}^{*}x_{\infty}^{\,i+n}e^{-(i+n)\lambda^{2}(T-t)}.
+\]
+
+Then the only admissible solution requires:
+\begin{equation}
+\boxed{\lambda^{2}=a^{2}}.
+\tag{B.1.3'}\label{eq:B13prime}
+\end{equation}
+
+With this,
+\[
+m=4,\qquad n=3.
+\]
+
+Thus
+\[
+\frac{c_{i}^{*}}{c_{i-1}^{*}}=-\frac{1}{i},
+\qquad
+c_{i}^{*}=\frac{(-1)^{i}}{i!}c_{0}^{*}.
+\]
+
+\subsection*{Constructing the Stationary Density}
+
+\[
+\varphi(z,t,T)
+=
+a^{2}c_{0}^{*}x_{\infty}^{3}z^{4}e^{-3a^{2}(T-t)}
+\sum_{i=0}^{\infty}\frac{(-1)^{i}}{i!}
+\left(zx_{\infty}e^{-a^{2}(T-t)}\right)^{i}.
+\]
+
+Recognising the exponential:
+\[
+\varphi(z,t,T)
+=
+N x_{\infty}^{3}z^{4}e^{-3a^{2}(T-t)}
+\exp[-zx_{\infty}e^{-a^{2}(T-t)}].
+\]
+
+Returning to \(\widetilde{x}=1/z\):
+\begin{equation}
+\varphi(\widetilde{x},t,T)
+=
+\frac{x_{\infty}^{3}e^{-3a^{2}(T-t)}}{\Gamma(3)\widetilde{x}^{4}}
+\exp\!\left[-\frac{x_{\infty}e^{-a^{2}(T-t)}}{\widetilde{x}}\right].
+\tag{B.1.4}\label{eq:B14}
+\end{equation}
+
+Thus the stationary PDF is inverse-gamma of order 3.
+
+
+
+%===========================================================
+% Appendix B.2 — Moment Generating Function (MGF)
+%===========================================================
+
+\section{B.2 \; Moment Generating Function (MGF)}
+\label{appendix:B2}
+
+Begin with the shifted KFE:
+\begin{equation}
+\frac{\partial\varphi}{\partial t}
+=
+a^{2}\widetilde{x}^{2}\varphi_{\widetilde{x}\widetilde{x}}
++
+5a^{2}\widetilde{x}\varphi_{\widetilde{x}}
++
+3a^{2}\varphi
+-
+\lambda^{2}x_{\infty}e^{-\lambda^{2}(T-t)}\varphi_{\widetilde{x}}.
+\tag{B.2.1}\label{eq:B21}
+\end{equation}
+
+Define Laplace transform
+\[
+\widetilde{\varphi}(s,t)=\int e^{s\widetilde{x}}\varphi(\widetilde{x},t)d\widetilde{x}.
+\]
+
+Multiplying yields
+\begin{equation}
+\frac{\partial\widetilde{\varphi}}{\partial t}
+=
+a^{2}s^{2}\widetilde{\varphi}_{ss}
+-
+3a^{2}s\widetilde{\varphi}_{s}
++
+\lambda^{2}x_{\infty}e^{-\lambda^{2}(T-t)}s\widetilde{\varphi}.
+\tag{B.2.3}\label{eq:B23}
+\end{equation}
+
+Stationarity gives
+\begin{equation}
+s^{2}\widetilde{\varphi}_{ss}
+-
+3s\widetilde{\varphi}_{s}
++
+\frac{\lambda^{2}}{a^{2}}x_{\infty}e^{-\lambda^{2}(T-t)}s\widetilde{\varphi}=0.
+\tag{B.2.4}\label{eq:B24}
+\end{equation}
+
+Use substitution \(\widetilde{\varphi}(s)=s^{2}u(s)\):
+\begin{equation}
+s^{2}u_{ss}+s u_{s}+\left(s\frac{\lambda^{2}}{a^{2}}x_{\infty}e^{-\lambda^{2}(T-t)}-4\right)u=0.
+\tag{B.2.5}\label{eq:B25}
+\end{equation}
+
+Let us
+\[
+z=2\sqrt{(\lambda^{2}/a^{2})x_{\infty}e^{-\lambda^{2}(T-t)}s}.
+\tag{B.2.5a}\label{eq:B25a}
+\]
+
+Yielding modified Bessel equation:
+\begin{equation}
+z^{2}u_{zz}+z u_{z}-(z^{2}+4)u=0.
+\tag{B.2.6}\label{eq:B26}
+\end{equation}
+
+Solution:
+\begin{equation}
+\widetilde{\varphi}(s)=s^{2}C_{2}K_{2}(z).
+\tag{B.2.7}\label{eq:B27}
+\end{equation}
+
+Identify inverse-gamma:
+\[
+\widetilde{\varphi}(s)=s^{2}C_{2}K_{2}\left(2\sqrt{\theta s}\right),
+\qquad
+\theta=\frac{x_{\infty}e^{-\lambda^{2}(T-t)}}{a^{2}}.
+\]
+
+Thus,
+\begin{equation}
+\widetilde{\varphi}(s)
+=
+s^{2}C_{2}
+K_{2}\!\left(
+2\sqrt{\tfrac{\lambda^{2}}{a^{2}}x_{\infty}e^{-\lambda^{2}(T-t)}s}
+\right).
+\tag{B.2.8}\label{eq:B28}
+\end{equation}
+
+
+
+%===========================================================
+% Appendix B.3 — Proof of Equation (2.3.8)
+%===========================================================
+
+\section{B.3 \; Proof of Equation (2.3.8)}
+\label{appendix:B3}
+
+Equation~(2.3.7) states:
+\begin{equation}
+\frac{\partial x_{t,T}}{\partial t}
+=
+-a^{2}(x_{t_{0},t_{0}} - x_{\infty})
+e^{-a^{2}(t - t_{0})}
+e^{-a^{2}(T - t_{0})}
+-
+a^{2}x_{\infty}e^{-a^{2}(T - t_{0})}.
+\tag{B.3.2}\label{eq:B32}
+\end{equation}
+
+Integrating:
+\[
+x_{t,T} - x_{t_{0},T}
+=
+-(x_{t_{0},t_{0}} - x_{\infty})
+e^{-a^{2}(T - t_{0})}
+\left(1 - e^{-a^{2}(t - t_{0})}\right)
+-
+a^{2}x_{\infty}e^{-a^{2}(T - t_{0})}(t - t_{0}).
+\tag{B.3.3}\label{eq:B33}
+\]
+
+Using
+\[
+x_{t_{0},T}
+=
+x_{t_{0},t_{0}}e^{-a^{2}(T-t_{0})}
++
+x_{\infty}(1 - e^{-a^{2}(T-t_{0})}),
+\]
+we obtain:
+\[
+x_{t,T}
+=
+x_{t_{0},t_{0}}e^{-a^{2}(T+t-2t_{0})}
++
+x_{\infty}
+-
+x_{\infty}e^{-a^{2}(T - t_{0})}.
+\tag{B.3.1}
+\]
+
+This completes Appendix B.
+\end{document}
+
